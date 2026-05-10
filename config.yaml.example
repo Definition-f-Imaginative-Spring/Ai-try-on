@@ -1,0 +1,12 @@
+# 火山引擎 TOS 配置
+tos:
+  endpoint: "https://tos-cn-beijing.volces.com"
+  region: "cn-beijing"
+  bucket: "your-bucket-name"
+  access_key: "your-access-key"
+  secret_key: "your-secret-key"
+  prefix: ""
+
+# 服务配置
+server:
+  host: ":8080"

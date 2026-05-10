@@ -6,7 +6,8 @@ import (
 	"io"
 	"os"
 
-	"github.com/volcengine/ve-tos-golang-sdk/v2/tos"
+	"BOXProject/utils"
+	
 )
 
 type TOSClient struct {
@@ -34,7 +35,7 @@ func (c *TOSClient) UploadFile(key, filePath string) error {
 	if err != nil {
 		return fmt.Errorf("打开文件失败: %v", err)
 	}
-	defer f.Close()
+	defer utils.CloseWithLog(f, "file")
 
 	_, err = c.client.PutObjectV2(context.Background(), &tos.PutObjectV2Input{
 		PutObjectBasicInput: tos.PutObjectBasicInput{

@@ -2,6 +2,7 @@ package utils
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 )
@@ -25,7 +26,10 @@ func SendResponse(w http.ResponseWriter, code, message, remoteURL, localPath str
 	resp.Data.RemoteURL = remoteURL
 	resp.Data.LocalPath = localPath
 	resp.Data.ServedPath = ToServedPath(localPath)
-	_ = json.NewEncoder(w).Encode(resp)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		// 记录日志但不影响响应
+		fmt.Printf("Encode response error: %v\n", err)
+	}
 }
 
 func ToServedPath(p string) string {
