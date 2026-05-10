@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI 试穿</title>
+  <style>
+    :root{--bg:#0b1220;--card:#0f172a;--muted:#94a3b8;--text:#e2e8f0;--primary:#2563eb;--primary-600:#1d4ed8;--primary-700:#1e40af;--border:rgba(148,163,184,.15);--ring:rgba(37,99,235,.35)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial;min-height:100vh;background:
+      radial-gradient(1200px 600px at 20% -20%,#1e293b 0%,transparent 60%),
+      radial-gradient(800px 400px at 110% 10%,#0ea5e9 0%,transparent 50%),
+      linear-gradient(180deg,#0b1220 0%,#0b1220 100%);color:var(--text)}
+    .shell{max-width:1200px;margin:0 auto;padding:0 24px 32px}
+    .nav{position:sticky;top:0;z-index:20;background:rgba(2,6,23,.6);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+    .nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 8px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+    .brand-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#38bdf8);box-shadow:0 0 20px rgba(37,99,235,.6)}
+    .nav-links a{color:#cbd5e1;text-decoration:none;font-size:13px;margin-left:16px}
+    .nav-links a:hover{text-decoration:underline}
+    .hero{margin-top:18px;background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(14,165,233,.12));border:1px solid var(--border);border-radius:16px;padding:20px 18px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .hero-title{margin:0;font-size:22px;letter-spacing:.2px}
+    .hero-sub{font-size:13px;color:var(--muted);margin-top:6px}
+    .page{margin-top:18px;display:flex;flex-direction:column;gap:18px}
+    .card{background:linear-gradient(180deg,rgba(2,6,23,.65),rgba(2,6,23,.8));backdrop-filter:saturate(120%) blur(6px);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,.35);padding:18px}
+    .card h3{margin:0 0 12px;font-size:15px;color:#dbeafe;letter-spacing:.2px}
+    .desc{font-size:12px;color:var(--muted);margin:8px 0 4px}
+    .form-row{display:flex;align-items:center;gap:10px}
+    label{width:86px;font-size:13px;color:#cbd5e1}
+    input[type=file]{font-size:13px;color:#cbd5e1;background:transparent}
+    .toolbar{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+    .fields{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .actions{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+    .btn{display:inline-flex;align-items:center;gap:8px;margin:0;padding:12px 18px;border-radius:10px;border:1px solid rgba(37,99,235,.6);background:linear-gradient(180deg,var(--primary) 0%,var(--primary-600) 100%);color:#fff;cursor:pointer;user-select:none;transition:.2s box-shadow,.2s transform}
+    .btn:hover{box-shadow:0 8px 22px var(--ring)}
+    .btn:active{transform:translateY(1px)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .status{padding:8px 10px;border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:13px;background:rgba(148,163,184,.06);min-height:36px;display:flex;align-items:center;gap:10px}
+    .spinner{width:16px;height:16px;border:2px solid rgba(226,232,240,.35);border-top-color:#e2e8f0;border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .tile{grid-column:span 6}
+    .tile-wide{grid-column:1/-1}
+    .preview{position:relative;border:1px solid var(--border);border-radius:12px;background:linear-gradient(180deg,rgba(15,23,42,.7),rgba(2,6,23,.8));display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .preview.person,.preview.clothes{min-height:clamp(260px,40vh,520px)}
+    .preview.result{min-height:clamp(560px,78vh,980px)}
+    .preview img{width:100%;height:100%;object-fit:contain;display:block;background:#0b1220}
+    .meta{position:absolute;left:10px;bottom:10px;font-size:11px;color:var(--muted);background:rgba(2,6,23,.6);border:1px solid var(--border);backdrop-filter:blur(6px);padding:6px 8px;border-radius:8px}
+    .links{font-size:12px;color:var(--muted);margin-top:8px}
+    .links a{color:#93c5fd;text-decoration:none}
+    .links a:hover{text-decoration:underline}
+    .footer{margin-top:18px;text-align:center;color:var(--muted);font-size:12px}
+    @media (max-width:1200px){.page{grid-template-columns:1fr}.grid{grid-template-columns:repeat(12,1fr)}.tile{grid-column:span 6}.tile-wide{grid-column:1/-1}}
+    @media (max-width:920px){.grid{grid-template-columns:1fr}.tile,.tile-wide{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+<div class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-dot"></span> AI Try-on</div>
+    <div class="nav-links">
+      <a href="#" id="navHome">首页</a>
+      <a href="#" id="navResult">结果</a>
+    </div>
+  </div>
+</div>
+<div class="shell">
+  <div class="hero card">
+    <div>
+      <h1 class="hero-title">AI 试穿</h1>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="card toolbar">
+      <div class="fields">
+        <div class="form-row">
+          <label>人物图片</label>
+          <input id="personInput" type="file" accept="image/png,image/jpeg" />
+        </div>
+        <div class="form-row">
+          <label>服装图片</label>
+          <input id="clothesInput" type="file" accept="image/png,image/jpeg" />
+        </div>
+      </div>
+      <div class="actions" style="margin-left:auto">
+          <button class="btn" id="submitBtn"><span>生成试穿效果</span></button>
+          <div class="status" id="status"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>预览</h3>
+      <div class="grid" id="previewGrid">
+        <div class="tile">
+          <div class="desc">人物图</div>
+          <div class="preview person" id="personPreview">
+            <span style="font-size:12px;color:#94a3b8;">选择人物图片后展示</span>
+          </div>
+        </div>
+        <div class="tile">
+          <div class="desc">服装图</div>
+          <div class="preview clothes" id="clothesPreview">
+            <span style="font-size:12px;color:#94a3b8;">选择服装图片后展示</span>
+          </div>
+        </div>
+        <div class="tile-wide">
+          <div class="desc">试穿结果</div>
+          <div class="preview result" id="resultPreview">
+            <span style="font-size:12px;color:#94a3b8;">生成后展示试穿效果</span>
+          </div>
+        </div>
+      </div>
+      <div class="links" id="links"></div>
+    </div>
+  </div>
+
+  <div class="footer">© AI Try-on Demo</div>
+</div>
+
+<script>
+  const personInput = document.getElementById('personInput');
+  const clothesInput = document.getElementById('clothesInput');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusEl = document.getElementById('status');
+  const personPreview = document.getElementById('personPreview');
+  const clothesPreview = document.getElementById('clothesPreview');
+  const resultPreview = document.getElementById('resultPreview');
+  const linksEl = document.getElementById('links');
+  const navHome = document.getElementById('navHome');
+  const navResult = document.getElementById('navResult');
+
+  let useBase64Fallback = true;
+
+  function setStatus(msg, isError, loading) {
+    if (loading) {
+      statusEl.innerHTML = '<span class="spinner"></span>' + (msg || '');
+      statusEl.style.borderColor = 'rgba(37,99,235,.35)';
+      statusEl.style.color = '#cbd5e1';
+      return;
+    }
+    statusEl.textContent = msg || '';
+    statusEl.style.borderColor = 'var(--border)';
+    statusEl.style.color = isError ? '#fda4af' : '#94a3b8';
+  }
+
+  function renderOriginPreview() {
+    personPreview.innerHTML = '';
+    clothesPreview.innerHTML = '';
+    if (personInput.files[0]) {
+      const img1 = document.createElement('img');
+      img1.src = URL.createObjectURL(personInput.files[0]);
+      img1.alt = '人物图';
+      personPreview.appendChild(img1);
+    } else {
+      personPreview.innerHTML = '<span style="font-size:12px;color:#94a3b8;">选择人物图片后展示</span>';
+    }
+    if (clothesInput.files[0]) {
+      const img2 = document.createElement('img');
+      img2.src = URL.createObjectURL(clothesInput.files[0]);
+      img2.alt = '服装图';
+      clothesPreview.appendChild(img2);
+    } else {
+      clothesPreview.innerHTML = '<span style="font-size:12px;color:#94a3b8;">选择服装图片后展示</span>';
+    }
+  }
+
+  // 加载远程图片（处理403时自动降级为Base64方案）
+  function loadRemoteImage(url, callback) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => callback(null, img);
+    img.onerror = (err) => {
+      setStatus('远程图片访问失败（403），建议后端切换为Base64返回模式', true);
+      callback(err, null);
+    };
+    img.src = url;
+  }
+
+  personInput.addEventListener('change', renderOriginPreview);
+  clothesInput.addEventListener('change', renderOriginPreview);
+
+  if (navHome) {
+    navHome.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+  if (navResult) {
+    navResult.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('resultPreview')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  submitBtn.addEventListener('click', async () => {
+    const person = personInput.files[0];
+    const clothes = clothesInput.files[0];
+    if (!person || !clothes) {
+      setStatus('请先选择人物图片和服装图片。', true);
+      return;
+    }
+    submitBtn.disabled = true;
+    setStatus('正在生成试穿效果，请稍候…', false, true);
+    resultPreview.innerHTML = '';
+    linksEl.textContent = '';
+
+    try {
+      const formData = new FormData();
+      formData.append('person', person);
+      formData.append('clothes', clothes);
+
+      // 适配后端接口路径：从 /api/tryon 改为 /api/generate-image
+      const resp = await fetch('/api/generate-image', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await resp.json().catch(() => null);
+
+      if (!resp.ok) {
+        setStatus('请求失败：HTTP ' + resp.status, true);
+        console.error('响应异常', data);
+        return;
+      }
+      if (!data || typeof data.code !== 'string') {
+        setStatus('返回格式不符合预期（需包含code字段）。', true);
+        console.error('返回数据异常', data);
+        return;
+      }
+      if (data.code !== 'success') {
+        setStatus('后端报错：' + (data.message || '未知错误'), true);
+        console.error('后端返回错误', data);
+        return;
+      }
+
+      // 解析后端返回数据
+      const remoteURL = data.data?.remote_url || '';
+      const localPath = data.data?.local_path || '';
+
+      if (!remoteURL) {
+        setStatus('未拿到图片远程链接', true);
+        return;
+      }
+
+      resultPreview.innerHTML = '';
+      // 优先使用后端返回的 served_path（已通过 /downloads 暴露）
+      let servedURL = (data.data?.served_path || '').trim();
+      if (!servedURL) {
+        servedURL = (localPath || '').replace(/\\\\/g, '/').replace(/\\/g, '/');
+        // 尝试从任意路径中截取 downloads 段
+        const idx1 = servedURL.indexOf('/downloads/');
+        const idx2 = servedURL.indexOf('downloads/');
+        if (idx1 >= 0) servedURL = servedURL.slice(idx1);
+        else if (idx2 >= 0) servedURL = '/' + servedURL.slice(idx2);
+      }
+      if (servedURL && !servedURL.startsWith('/')) servedURL = '/' + servedURL;
+      if (servedURL && servedURL.startsWith('/downloads/')) {
+        const img = document.createElement('img');
+        img.src = servedURL;
+        img.alt = '试穿结果';
+        img.onload = () => setStatus('生成成功！图片已下载并可在本地访问。');
+        img.onerror = () => {
+          // 本地访问失败则回退到远程 URL
+          loadRemoteImage(remoteURL, (err, rimg) => {
+            if (rimg) {
+              resultPreview.appendChild(rimg);
+            } else {
+              resultPreview.innerHTML = `
+                <span style="font-size:12px;color:#c00;">远程图片访问失败（403）</span>
+                <div class="info">本地保存路径：${localPath || '未知'}</div>
+              `;
+            }
+          });
+        };
+        resultPreview.appendChild(img);
+        linksEl.innerHTML = `本地访问：<a href="${servedURL}" target="_blank">${servedURL}</a>　|　
+          远程链接：<a href="${remoteURL}" target="_blank">打开远程图片</a>`;
+      } else {
+        // 若没有本地路径，则使用远程 URL
+        loadRemoteImage(remoteURL, (err, img) => {
+          if (img) {
+            resultPreview.appendChild(img);
+            linksEl.innerHTML = `远程链接：<a href="${remoteURL}" target="_blank">点击打开远程图片</a>`;
+            setStatus('生成成功！');
+          } else {
+            resultPreview.innerHTML = `
+              <span style="font-size:12px;color:#c00;">远程图片访问失败（403）</span>
+              <div class="info">本地保存路径：${localPath || '未知'}</div>
+            `;
+          }
+        });
+      }
+
+    } catch (err) {
+      console.error('请求异常', err);
+      setStatus('请求异常：' + err.message, true);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
