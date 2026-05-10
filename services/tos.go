@@ -3,11 +3,11 @@ package services
 import (
 	"context"
 	"fmt"
+	"github.com/volcengine/ve-tos-golang-sdk/v2/tos"
 	"io"
 	"os"
 
 	"BOXProject/utils"
-	
 )
 
 type TOSClient struct {
